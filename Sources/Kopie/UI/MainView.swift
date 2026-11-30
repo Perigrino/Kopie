@@ -34,6 +34,7 @@ enum HistoryFilter: String, CaseIterable, Identifiable {
 struct MainView: View {
     @EnvironmentObject var state: AppState
     @Environment(\.colorScheme) private var scheme
+    @ObservedObject private var festive = FestiveSchedule.shared
     @State private var selection: HistoryFilter? = .all
     @State private var selectedID: Int64?
     @State private var searchText = ""
@@ -83,8 +84,15 @@ struct MainView: View {
                 // The Ember canvas fills the whole window — near-black with two
                 // radial glows in dark, warm paper in light.
                 EmberCanvas(scheme: scheme)
+                if festive.isActive {
+                    FestiveBackdrop(density: 46, intensity: 0.55)
+                }
                 mainLayout
+                if festive.isActive {
+                    FestiveChrome(trees: .pair)
+                }
             }
+            .animation(.easeInOut(duration: 0.35), value: festive.isActive)
         }
         .toolbar {
             ToolbarItem(placement: .navigation) {
@@ -94,6 +102,17 @@ struct MainView: View {
                     Image(systemName: "sidebar.left")
                 }
                 .help(sidebarVisible ? "Hide sidebar" : "Show sidebar")
+            }
+            ToolbarItem(placement: .primaryAction) {
+                // Spec §4.6: the faint titlebar snowflake. It fades with the
+                // same toggle as the rest of the layer and never takes a click.
+                Image(systemName: "snowflake")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Theme.textTertiary(for: scheme))
+                    .opacity(festive.isActive ? 0.45 : 0)
+                    .animation(.easeInOut(duration: 0.35), value: festive.isActive)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
         }
         .navigationTitle("Kopie")
@@ -225,9 +244,16 @@ struct MainView: View {
 
             // The maker's mark, pinned under Settings rather than in the
             // hazard path of the list: present if you look, silent if you don't.
-            DeveloperCredit()
-                .padding(.leading, 10)
-                .padding(.top, 10)
+            HStack(spacing: 5) {
+                DeveloperCredit()
+                if festive.isActive {
+                    FestiveMakerMark()
+                        .transition(.opacity)
+                }
+            }
+            .padding(.leading, 10)
+            .padding(.top, 10)
+            .animation(.easeInOut(duration: 0.35), value: festive.isActive)
         }
         .padding(10)
     }

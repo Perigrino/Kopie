@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 struct PopoverView: View {
     @EnvironmentObject var state: AppState
     @Environment(\.colorScheme) private var scheme
+    @ObservedObject private var festive = FestiveSchedule.shared
     @FocusState private var searchFocused: Bool
     @State private var selectionMode = false
     @State private var selectedIDs = Set<Int64>()
@@ -52,7 +53,20 @@ struct PopoverView: View {
         .frame(width: 440)
         // `.win.dark.canvas` — the popover sits on the Ember canvas (the two
         // fixed radial glows) exactly like the mock, not on a flat fill.
-        .background(Theme.canvas(for: scheme))
+        .background {
+            ZStack {
+                Theme.canvas(for: scheme)
+                if festive.isActive {
+                    FestiveBackdrop(density: 26, intensity: 0.45)
+                }
+            }
+        }
+        .overlay {
+            if festive.isActive {
+                FestiveChrome(topBulbs: 7, bottomBulbs: 7, trees: .single, treeScale: 1.0)
+            }
+        }
+        .animation(.easeInOut(duration: 0.35), value: festive.isActive)
         .coordinateSpace(name: Self.rootSpace)
         .onChange(of: state.searchText) { _ in
             state.refresh()

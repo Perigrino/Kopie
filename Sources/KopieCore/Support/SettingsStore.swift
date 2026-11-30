@@ -46,6 +46,7 @@ public final class SettingsStore: @unchecked Sendable {
         public static let captureOnlyWhileInteracting = "captureOnlyWhileInteracting"
         public static let groupedCaptures = "groupedCaptures"
         public static let screenShieldMode = "screenShieldMode"
+        public static let festiveMode = "festiveMode"
     }
 
     /// Bump when adding a new migration step.
@@ -176,6 +177,9 @@ public final class SettingsStore: @unchecked Sendable {
         // accessors fall back to their default.
         if let raw = defaults.string(forKey: Keys.appearance), AppAppearance(rawValue: raw) == nil {
             defaults.removeObject(forKey: Keys.appearance)
+        }
+        if let raw = defaults.string(forKey: Keys.festiveMode), FestiveMode(rawValue: raw) == nil {
+            defaults.removeObject(forKey: Keys.festiveMode)
         }
         if let value = defaults.object(forKey: Keys.excludedAppIDs), value as? [String] == nil {
             defaults.removeObject(forKey: Keys.excludedAppIDs)
@@ -443,6 +447,18 @@ public final class SettingsStore: @unchecked Sendable {
     public var groupedCaptures: Bool {
         get { defaults.object(forKey: Keys.groupedCaptures) as? Bool ?? false }
         set { defaults.set(newValue, forKey: Keys.groupedCaptures) }
+    }
+
+    /// How the quiet seasonal touches (snowfall, warm glow, festive greeting)
+    /// are shown. Defaults to `.automatic`, which limits them to the festive
+    /// window so nothing changes for the rest of the year.
+    public var festiveMode: FestiveMode {
+        get {
+            guard let raw = defaults.object(forKey: Keys.festiveMode) as? String,
+                  let mode = FestiveMode(rawValue: raw) else { return .automatic }
+            return mode
+        }
+        set { defaults.set(newValue.rawValue, forKey: Keys.festiveMode) }
     }
 
     /// S-013: when true, background capture reads happen only inside the

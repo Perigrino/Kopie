@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import KopieCore
 
 /// First-run landing — the redesigned page applied natively:
 /// calm ambient background (floating orbs, sparkles, rising particles) with a
@@ -26,6 +27,7 @@ struct LandingView: View {
     /// base in light mode, soft near-white ink on the deep pastel base in dark
     /// mode (contrast-checked ≥ 4.5:1 against both backgrounds).
     @Environment(\.colorScheme) private var colorScheme
+    @ObservedObject private var festive = FestiveSchedule.shared
     private var titleColor: Color { colorScheme == .dark ? Color(red: 0.94, green: 0.94, blue: 0.97) : Color(red: 0.12, green: 0.13, blue: 0.19) }
     private var subtitleColor: Color { colorScheme == .dark ? Color(red: 0.72, green: 0.72, blue: 0.80) : Color(red: 0.36, green: 0.36, blue: 0.44) }
 
@@ -38,6 +40,11 @@ struct LandingView: View {
             if !reduceMotion, let cycle = ambientCycle {
                 ambient(cycle: cycle)
             }
+            if festive.isActive {
+                FestiveBackdrop(density: 34, intensity: 0.65)
+                FestiveSnowbank()
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+            }
             VStack(spacing: 5) {
                 glass
                 greeting
@@ -47,7 +54,11 @@ struct LandingView: View {
             }
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if festive.isActive {
+                FestiveChrome(topBulbs: 9, bottomBulbs: 9, trees: .corners)
+            }
         }
+        .animation(.easeInOut(duration: 0.35), value: festive.isActive)
         .onContinuousHover { phase in
             switch phase {
             case .active(let point): hoverPoint = point
@@ -163,11 +174,18 @@ struct LandingView: View {
     // MARK: - Hero copy
 
     private var greeting: some View {
-        Text("Hey there! 👋")
+        Text(greetingText)
             .font(.system(size: 12.5, weight: .semibold))
             .foregroundStyle(coral)
             .opacity(greetingShown ? 1 : 0)
             .offset(y: greetingShown ? 0 : 7)
+    }
+
+    private var greetingText: String {
+        if festive.isActive, let seasonal = FestiveSeason.greeting() {
+            return seasonal
+        }
+        return "Hey there! 👋"
     }
 
     /// Option 8 — "Kopie" springs in letter by letter.

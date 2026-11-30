@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kopie — Seasonal UI preview</title>
+<style>
+  :root {
+    --accent: #E9622F;
+    --accent-2: #C42A63;
+    --page: #0b0b0f;
+    --page-ink: #f4f1ee;
+    --page-muted: #a9a4a0;
+    --radius: 16px;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; min-height: 100%; }
+
+  body {
+    font-family: var(--font);
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(233,98,47,.10), transparent 60%),
+      radial-gradient(900px 600px at 100% 110%, rgba(196,42,99,.10), transparent 60%),
+      var(--page);
+    color: var(--page-ink);
+    padding: 34px 28px 60px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- page header ---------- */
+
+  .page-head {
+    max-width: 1180px;
+    margin: 0 auto 22px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--page-muted);
+    margin: 0 0 6px;
+  }
+  h1 {
+    font-size: 26px;
+    letter-spacing: -.02em;
+    margin: 0;
+    font-weight: 700;
+  }
+  .lede {
+    margin: 7px 0 0;
+    color: var(--page-muted);
+    font-size: 13.5px;
+    max-width: 560px;
+    line-height: 1.5;
+  }
+
+  /* ---------- controls ---------- */
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 14px;
+    background: rgba(255,255,255,.04);
+  }
+  .control { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--page-muted); }
+  .seg {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 9px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.08);
+  }
+  .seg button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--page-muted);
+    font: inherit;
+    font-size: 12px;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease;
+  }
+  .seg button[aria-pressed="true"] {
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    color: #fff;
+  }
+  .switch {
+    position: relative;
+    width: 34px; height: 20px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.12);
+    cursor: pointer;
+    transition: background .2s ease;
+    flex: none;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform .2s ease;
+  }
+  .switch[aria-pressed="true"] { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+  .switch[aria-pressed="true"]::after { transform: translateX(14px); }
+  input[type="range"] { width: 104px; accent-color: var(--accent); }
+
+  /* ---------- stage ---------- */
+
+  .stage {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+  .col { display: grid; gap: 22px; }
+  .caption {
+    font-size: 11.5px;
+    letter-spacing: .02em;
+    color: var(--page-muted);
+    margin: 0 0 8px 2px;
+  }
+
+  /* ---------- shared window chrome ---------- */
+
+  .window {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 26px 60px rgba(0,0,0,.45), 0 2px 0 rgba(255,255,255,.04) inset;
+    isolation: isolate;
+    transition: background .3s ease, color .3s ease;
+  }
+
+  /* Dark Ember canvas */
+  .window[data-scheme="dark"] {
+    --bg: #000;
+    --win: #0a0a0e;
+    --card: rgba(255,255,255,.05);
+    --card-2: rgba(255,255,255,.07);
+    --chip: rgba(255,255,255,.08);
+    --hair: rgba(255,255,255,.08);
+    --ink: rgba(255,255,255,.94);
+    --ink-2: rgba(255,255,255,.62);
+    --ink-3: rgba(255,255,255,.40);
+    --field: rgba(255,255,255,.06);
+    --flake: #eef3ff;
+    --glow: rgba(255, 200, 120, .20);
+    --accent-ink: var(--accent);
+    --tree: #2f6b4f;
+    --trunk: #6a452c;
+    --tree-star: #ffd27a;
+    color: var(--ink);
+    background: var(--bg);
+  }
+
+  /* Warm-paper light canvas */
+  .window[data-scheme="light"] {
+    --bg: #FBF8F4;
+    --win: #FFFDFA;
+    --card: rgba(255,255,255,.90);
+    --card-2: #fff;
+    --chip: rgba(31,22,16,.06);
+    --hair: rgba(31,22,16,.10);
+    --ink: rgba(26,19,14,.94);
+    --ink-2: rgba(26,19,14,.64);
+    --ink-3: rgba(26,19,14,.44);
+    --field: #fff;
+    --flake: #5a6f9c;
+    --glow: rgba(255, 180, 90, .13);
+    --accent-ink: #a83f1c;
+    --tree: #2b5f47;
+    --trunk: #6b4a30;
+    --tree-star: #d99b00;
+    color: var(--ink);
+    background: var(--bg);
+  }
+
+  .canvas-base {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(640px 640px at 10% -6%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
+      radial-gradient(720px 720px at 108% 112%, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 70%);
+    pointer-events: none;
+  }
+  .window[data-scheme="light"] .canvas-base {
+    background:
+      radial-gradient(640px 640px at 10% -6%, rgba(233,98,47,.10), transparent 70%),
+      radial-gradient(720px 720px at 108% 112%, rgba(196,42,99,.08), transparent 70%);
+  }
+
+  /* ---------- seasonal layers ---------- */
+
+  .festive-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(520px 360px at 88% -8%, var(--glow), transparent 72%);
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity .35s ease;
+  }
+
+  .snow {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity .35s ease;
+  }
+  .flake {
+    position: absolute;
+    top: -8%;
+    border-radius: 50%;
+    background: var(--flake);
+    filter: blur(.15px);
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: top, transform;
+  }
+  @keyframes fall {
+    0%   { top: -8%;  transform: translateX(0); opacity: 0; }
+    8%   { opacity: calc(var(--op) * var(--op-scale, 1)); }
+    90%  { opacity: calc(var(--op) * var(--op-scale, 1)); }
+    100% { top: 108%; transform: translateX(var(--drift)); opacity: 0; }
+  }
+
+  /* Snow needs more weight on warm paper than on black — the same soft blue
+     that reads on the dark canvas nearly disappears in light mode. */
+  .window[data-scheme="light"] .snow { --op-scale: 1.55; }
+  .window[data-scheme="light"] .flake {
+    box-shadow: 0 0 1.5px rgba(255, 255, 255, .55);
+  }
+
+  /* ---------- bottom-edge garland ---------- */
+
+  .festive-trim {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 12px;
+    z-index: 3;
+    pointer-events: none;
+    transition: opacity .35s ease;
+  }
+  /* the wire: a hairline that fades out at both ends */
+  .festive-trim::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg,
+      transparent,
+      rgba(255, 196, 120, .55) 16%,
+      rgba(233, 98, 47, .55) 50%,
+      rgba(255, 196, 120, .55) 84%,
+      transparent);
+  }
+  .festive-trim .bulb {
+    position: absolute;
+    bottom: 1.5px;
+    width: 3px; height: 3px;
+    border-radius: 50%;
+    background: var(--bulb);
+    box-shadow: 0 0 5px var(--bulb);
+    animation: twinkle 4s ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: .22; transform: scale(.85); }
+    50%      { opacity: .95; transform: scale(1); }
+  }
+  .window[data-scheme="light"] .festive-trim .bulb {
+    box-shadow: 0 0 4px color-mix(in srgb, var(--bulb) 70%, #7a4a12);
+  }
+  body.festive-off .festive-trim { opacity: 0 !important; }
+  body.reduce-motion .festive-trim .bulb { animation: none; opacity: .6; }
+
+  /* soft snowbank where the flakes land, splash only */
+  .snowbank {
+    position: absolute;
+    left: -4%; right: -4%; bottom: -6px;
+    height: 30px;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background: linear-gradient(to top, rgba(255,255,255,.18), transparent 90%);
+    transition: opacity .35s ease;
+  }
+  .window[data-scheme="light"] .snowbank {
+    background: linear-gradient(to top, rgba(90,111,156,.14), transparent 90%);
+  }
+  body.festive-off .snowbank { opacity: 0 !important; }
+
+  /* ---------- top-edge garland & corner marks ---------- */
+
+  .festive-garland {
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 9px;
+    z-index: 4;
+    pointer-events: none;
+    transition: opacity .35s ease;
+  }
+  .festive-garland::before {
+    content: "";
+    position: absolute;
+    left: 4%; right: 4%; top: 5px;
+    height: 1px;
+    background: linear-gradient(90deg,
+      transparent,
+      rgba(255, 196, 120, .42) 12%,
+      rgba(233, 98, 47, .42) 50%,
+      rgba(255, 196, 120, .42) 88%,
+      transparent);
+  }
+  .festive-garland .bulb {
+    position: absolute;
+    top: 3px;
+    bottom: auto;
+    width: 2.5px; height: 2.5px;
+    border-radius: 50%;
+    background: var(--bulb);
+    box-shadow: 0 0 5px var(--bulb);
+    animation: twinkle 4s ease-in-out infinite;
+  }
+  body.festive-off .festive-garland { opacity: 0 !important; }
+  body.reduce-motion .festive-garland .bulb { animation: none; opacity: .6; }
+
+  .festive-mark {
+    color: var(--accent-ink);
+    opacity: .55;
+    font-size: 10px;
+    margin-left: 5px;
+    transition: opacity .35s ease;
+  }
+  body.festive-off .festive-mark { opacity: 0 !important; }
+
+  .tb-mark {
+    margin-left: auto;
+    color: var(--accent-ink);
+    opacity: .45;
+    font-size: 11px;
+    transition: opacity .35s ease;
+  }
+  body.festive-off .tb-mark { opacity: 0 !important; }
+
+  /* ---------- little evergreen trees ---------- */
+
+  .tree {
+    position: absolute;
+    z-index: 3;
+    pointer-events: none;
+    opacity: .48;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .28));
+    transition: opacity .35s ease;
+  }
+  .tree polygon { fill: var(--tree); }
+  .tree rect { fill: var(--trunk); }
+  .tree circle { fill: var(--tree-star); }
+
+  .tree--br  { right: 14px; bottom: 5px; width: 22px; height: 30px; }
+  .tree--br2 { right: 33px; bottom: 4px; width: 14px; height: 20px; opacity: .36; }
+  .tree--pop { right: 10px; bottom: 4px; width: 15px; height: 21px; }
+  .tree--splash-l { left: 26px; bottom: 6px; width: 30px; height: 40px; opacity: .62; }
+  .tree--splash-r { right: 30px; bottom: 6px; width: 22px; height: 30px; opacity: .5; }
+  .tree--inline {
+    position: static;
+    width: 11px; height: 15px;
+    opacity: .55;
+    vertical-align: -2px;
+    margin-left: 4px;
+    filter: none;
+  }
+  body.festive-off .tree { opacity: 0 !important; }
+
+  /* festive off */
+  body.festive-off .festive-glow,
+  body.festive-off .snow { opacity: 0 !important; }
+  body.festive-off .greeting { opacity: .9; }
+  body.festive-off .greeting .festive-line { display: none; }
+  body.festive-off .greeting .plain-line { display: inline; }
+  .greeting .plain-line { display: none; }
+
+  /* reduced motion */
+  body.reduce-motion .flake { animation: none; opacity: calc(var(--op) * var(--op-scale, 1)); top: var(--still); }
+  body.reduce-motion .festive-glow { opacity: .8; }
+
+  /* ---------- main window ---------- */
+
+  .main-window { height: 470px; }
+  .win-body {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    height: 100%;
+  }
+  .titlebar {
+    position: relative;
+    z-index: 3;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--hair);
+    background: color-mix(in srgb, var(--win) 70%, transparent);
+    backdrop-filter: blur(14px);
+  }
+  .lights { display: flex; gap: 6px; margin-right: 6px; }
+  .lights i { width: 10px; height: 10px; border-radius: 50%; display: block; background: rgba(255,255,255,.16); }
+  .window[data-scheme="light"] .lights i { background: rgba(0,0,0,.14); }
+  .titlebar .tb-title { font-size: 12px; color: var(--ink-2); font-weight: 600; }
+
+  .sidebar {
+    border-right: 1px solid var(--hair);
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: color-mix(in srgb, var(--win) 55%, transparent);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 9px;
+    padding: 4px 8px 14px;
+  }
+  .brand-mark {
+    width: 26px; height: 26px; border-radius: 8px;
+    background: linear-gradient(160deg, #ffb199, var(--accent) 45%, var(--accent-2));
+    box-shadow: 0 4px 12px rgba(233,98,47,.35);
+    display: grid; place-items: center;
+    color: #fff; font-weight: 800; font-size: 14px;
+  }
+  .brand-name { font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 9px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .nav-item .glyph { width: 15px; text-align: center; opacity: .8; font-size: 12px; }
+  .nav-item.active {
+    color: #fff;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    box-shadow: 0 6px 16px rgba(233,98,47,.28);
+  }
+  .nav-item .count { margin-left: auto; font-size: 10.5px; color: var(--ink-3); }
+  .nav-item.active .count { color: rgba(255,255,255,.8); }
+  .sidebar-foot { margin-top: auto; padding: 10px 8px 2px; font-size: 10px; color: var(--ink-3); }
+
+  .content { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .content-head { display: flex; align-items: center; gap: 10px; }
+  .content-head h2 { font-size: 17px; margin: 0; font-weight: 700; letter-spacing: -.01em; }
+  .content-head .pill {
+    margin-left: auto; font-size: 10.5px; color: var(--ink-2);
+    border: 1px solid var(--hair); background: var(--chip);
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .search {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--field);
+    border: 1px solid var(--hair);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  .rows { display: flex; flex-direction: column; gap: 7px; overflow: hidden; }
+  .row {
+    display: flex; align-items: center; gap: 11px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--hair);
+  }
+  .row.sel {
+    background: color-mix(in srgb, var(--accent) 12%, var(--card));
+    border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  }
+  .kind {
+    width: 30px; height: 30px; border-radius: 9px; flex: none;
+    display: grid; place-items: center;
+    background: var(--chip);
+    font-size: 13px;
+  }
+  .row-main { min-width: 0; flex: 1; }
+  .row-title { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-meta { font-size: 10.5px; color: var(--ink-3); margin-top: 2px; display: flex; gap: 7px; }
+  .tag {
+    font-size: 9.5px; padding: 1px 6px; border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent-ink); font-weight: 600;
+  }
+  .star { color: #ffd24a; font-size: 12px; }
+
+  /* ---------- popover ---------- */
+
+  .popover { width: 100%; max-width: 380px; }
+  .pop-head {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 14px 10px;
+  }
+  .pop-head .brand-mark { width: 22px; height: 22px; border-radius: 7px; font-size: 12px; }
+  .pop-head .name { font-size: 13px; font-weight: 700; }
+  .pop-head .pill { margin-left: auto; font-size: 10px; color: var(--ink-2); border: 1px solid var(--hair); border-radius: 999px; padding: 3px 8px; background: var(--chip); }
+  .pop-search {
+    position: relative; z-index: 2;
+    margin: 0 12px 8px;
+    background: var(--field);
+    border: 1px solid var(--hair);
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .pop-rows { position: relative; z-index: 2; padding: 0 8px 8px; display: flex; flex-direction: column; gap: 4px; }
+  .pop-row {
+    display: flex; align-items: center; gap: 9px;
+    padding: 8px 9px;
+    border-radius: 9px;
+    font-size: 12px;
+  }
+  .pop-row.sel { background: color-mix(in srgb, var(--accent) 13%, transparent); }
+  .pop-row .kind { width: 26px; height: 26px; border-radius: 8px; font-size: 11px; }
+  .pop-row .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pop-row .time { font-size: 10px; color: var(--ink-3); }
+  .pop-foot {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 13px;
+    border-top: 1px solid var(--hair);
+    font-size: 10px; color: var(--ink-3);
+  }
+  .kbd {
+    display: inline-block; min-width: 15px; text-align: center;
+    padding: 1px 4px; border-radius: 4px;
+    background: var(--chip); border: 1px solid var(--hair);
+    font-size: 9.5px; color: var(--ink-2);
+  }
+
+  /* ---------- splash ---------- */
+
+  .splash { height: 380px; display: grid; place-items: center; }
+  .splash-base {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(420px 320px at 18% 12%, rgba(255,199,213,.55), transparent 68%),
+      radial-gradient(420px 320px at 84% 88%, rgba(196,180,255,.42), transparent 68%),
+      radial-gradient(520px 420px at 70% 10%, rgba(255,178,196,.35), transparent 70%),
+      linear-gradient(160deg, #2a1424, #1b1226 55%, #2b1620);
+    pointer-events: none;
+  }
+  .window[data-scheme="light"] .splash-base {
+    background:
+      radial-gradient(420px 320px at 18% 12%, rgba(255,214,225,.9), transparent 68%),
+      radial-gradient(420px 320px at 84% 88%, rgba(214,206,255,.75), transparent 68%),
+      linear-gradient(160deg, #fdf3f0, #f3eefb 55%, #fdf0f2);
+  }
+  .splash-content {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center;
+    padding: 0 24px;
+  }
+  .glass-icon {
+    width: 58px; height: 58px; border-radius: 15px;
+    background: linear-gradient(180deg, #ffc2ad, #ff7a8a 55%, #e9622f);
+    display: grid; place-items: center;
+    color: #fff; font-size: 26px; font-weight: 800;
+    box-shadow: 0 12px 28px rgba(233,98,47,.35), inset 0 1px 0 rgba(255,255,255,.6);
+    margin-bottom: 12px;
+  }
+  .greeting { font-size: 12.5px; font-weight: 700; color: #ff8fa0; margin-bottom: 2px; }
+  .window[data-scheme="light"] .greeting { color: #c2415f; }
+  .word {
+    font-size: 36px; font-weight: 800; letter-spacing: -.03em;
+    color: #f4f0f8; line-height: 1.05;
+  }
+  .window[data-scheme="light"] .word { color: #1d1526; }
+  .tagline { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.72); margin-top: 7px; }
+  .window[data-scheme="light"] .tagline { color: rgba(29,21,38,.62); }
+  .splash .sub { font-size: 10.5px; color: rgba(255,255,255,.45); margin-top: 9px; max-width: 360px; }
+  .window[data-scheme="light"] .splash .sub { color: rgba(29,21,38,.46); }
+  .splash .snow { z-index: 1; }
+
+  /* ---------- settings snippet ---------- */
+
+  .settings-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid var(--hair);
+    background: color-mix(in srgb, var(--win) 92%, transparent);
+    padding: 14px 16px 16px;
+  }
+  .settings-card h3 { font-size: 13px; margin: 0 0 12px; font-weight: 700; }
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 7px 0; font-size: 12px; }
+  .set-row + .set-row { border-top: 1px solid var(--hair); }
+  .set-row .val { color: var(--ink-2); font-size: 11.5px; }
+  .set-section {
+    margin: 14px -16px 0;
+    padding: 12px 16px 14px;
+    border-top: 1px solid var(--hair);
+    background: color-mix(in srgb, var(--win) 70%, transparent);
+  }
+  .set-section .label { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; font-weight: 700; }
+  .set-section .caption { margin: 8px 0 0; font-size: 10.5px; color: var(--ink-3); line-height: 1.45; }
+  .mini-seg {
+    display: inline-flex; padding: 2px; border-radius: 8px;
+    background: var(--chip); border: 1px solid var(--hair);
+  }
+  .mini-seg span { font-size: 10.5px; padding: 4px 10px; border-radius: 6px; color: var(--ink-2); }
+  .mini-seg span.on { background: linear-gradient(180deg, var(--accent), var(--accent-2)); color: #fff; font-weight: 600; }
+
+  /* ---------- notes ---------- */
+
+  .notes {
+    max-width: 1180px;
+    margin: 26px auto 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 16px;
+  }
+  .note {
+    border: 1px solid rgba(255,255,255,.09);
+    background: rgba(255,255,255,.03);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .note h4 { margin: 0 0 6px; font-size: 12px; letter-spacing: .01em; }
+  .note p { margin: 0; font-size: 11.5px; line-height: 1.55; color: var(--page-muted); }
+  .note code { font-size: 10.5px; background: rgba(255,255,255,.08); padding: 1px 5px; border-radius: 4px; }
+
+  @media (max-width: 900px) {
+    .stage { grid-template-columns: 1fr; }
+    .notes { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Kopie · seasonal preview</p>
+      <h1>A quiet Christmas layer</h1>
+      <p class="lede">Snow, a warm corner glow, and a festive line on the launch splash — layered over the existing Ember canvas. Nothing on functional surfaces, nothing that touches clipboard work.</p>
+    </div>
+
+    <div class="controls">
+      <div class="control">
+        <span>Appearance</span>
+        <div class="seg" id="schemeSeg">
+          <button data-scheme="dark" aria-pressed="true">Dark</button>
+          <button data-scheme="light" aria-pressed="false">Light</button>
+        </div>
+      </div>
+      <div class="control">
+        <span>Festive</span>
+        <button class="switch" id="festiveSwitch" aria-pressed="true" aria-label="Toggle festive touches"></button>
+      </div>
+      <div class="control">
+        <span>Snow</span>
+        <input type="range" id="density" min="0" max="100" value="55">
+      </div>
+      <div class="control">
+        <span>Reduce motion</span>
+        <button class="switch" id="motionSwitch" aria-pressed="false" aria-label="Toggle reduce motion"></button>
+      </div>
+      <div class="control">
+        <span>Greeting</span>
+        <div class="seg" id="dateSeg">
+          <button data-date="nov" aria-pressed="false">Nov 30</button>
+          <button data-date="dec" aria-pressed="true">Dec 25</button>
+          <button data-date="jan" aria-pressed="false">Jan 1</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="col">
+      <div>
+        <p class="caption">Main window — snow behind the content, warm glow top-right, fairy-light trim along the bottom edge</p>
+        <section class="window main-window" data-scheme="dark" id="mainWindow">
+          <div class="canvas-base"></div>
+          <div class="festive-garland" data-bulbs="9"></div>
+          <div class="festive-glow"></div>
+          <div class="snow" data-density="1"></div>
+          <div class="festive-trim" data-bulbs="11"></div>
+          <svg class="tree tree--br" viewBox="0 0 24 32" aria-hidden="true">
+            <circle cx="12" cy="2.6" r="1.5"/>
+            <polygon points="12,4 18.5,13 5.5,13"/>
+            <polygon points="12,10 20.5,21 3.5,21"/>
+            <polygon points="12,17 22.5,29 1.5,29"/>
+            <rect x="10.4" y="29" width="3.2" height="2.6" rx=".6"/>
+          </svg>
+          <svg class="tree tree--br2" viewBox="0 0 24 32" aria-hidden="true">
+            <circle cx="12" cy="2.6" r="1.5"/>
+            <polygon points="12,4 18.5,13 5.5,13"/>
+            <polygon points="12,10 20.5,21 3.5,21"/>
+            <polygon points="12,17 22.5,29 1.5,29"/>
+            <rect x="10.4" y="29" width="3.2" height="2.6" rx=".6"/>
+          </svg>
+
+          <div class="titlebar">
+            <div class="lights"><i></i><i></i><i></i></div>
+            <span class="tb-title">Kopie</span>
+            <span class="tb-mark">❄</span>
+          </div>
+
+          <div class="win-body">
+            <aside class="sidebar">
+              <div class="brand">
+                <div class="brand-mark">K</div>
+                <div class="brand-name">Kopie</div>
+              </div>
+              <div class="nav-item active"><span class="glyph">▤</span> All <span class="count">128</span></div>
+              <div class="nav-item"><span class="glyph">≡</span> Text <span class="count">86</span></div>
+              <div class="nav-item"><span class="glyph">▧</span> Images <span class="count">24</span></div>
+              <div class="nav-item"><span class="glyph">▣</span> Files <span class="count">18</span></div>
+              <div class="nav-item"><span class="glyph">◷</span> Today <span class="count">12</span></div>
+              <div class="nav-item"><span class="glyph">★</span> Favorites</div>
+              <div class="nav-item"><span class="glyph">⚲</span> Pinned</div>
+              <div class="nav-item"><span class="glyph">⚿</span> Sensitive</div>
+              <div class="sidebar-foot">Made by Perigrino <svg class="tree tree--inline" viewBox="0 0 24 32" aria-hidden="true">
+                <circle cx="12" cy="2.6" r="1.5"/>
+                <polygon points="12,4 18.5,13 5.5,13"/>
+                <polygon points="12,10 20.5,21 3.5,21"/>
+                <polygon points="12,17 22.5,29 1.5,29"/>
+                <rect x="10.4" y="29" width="3.2" height="2.6" rx=".6"/>
+              </svg> <span class="festive-mark">❄</span></div>
+            </aside>
+
+            <div class="content">
+              <div class="content-head">
+                <h2>History</h2>
+                <span class="pill">128 items</span>
+              </div>
+              <div class="search">⌕ &nbsp;Search your clipboard…</div>
+              <div class="rows">
+                <div class="row sel">
+                  <div class="kind">🔗</div>
+                  <div class="row-main">
+                    <div class="row-title">github.com/Perigrino/Kopie — releases</div>
+                    <div class="row-meta"><span>Safari</span><span>·</span><span>just now</span><span class="tag">Rich</span></div>
+                  </div>
+                  <span class="star">★</span>
+                </div>
+                <div class="row">
+                  <div class="kind">≡</div>
+                  <div class="row-main">
+                    <div class="row-title">Design tokens for the seasonal layer — snow density, glow opacity…</div>
+                    <div class="row-meta"><span>Notes</span><span>·</span><span>2 min ago</span></div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="kind">▧</div>
+                  <div class="row-main">
+                    <div class="row-title">Screenshot 2026-11-30 at 09.41.png</div>
+                    <div class="row-meta"><span>Preview</span><span>·</span><span>8 min ago</span><span class="tag">OCR</span></div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="kind">▣</div>
+                  <div class="row-main">
+                    <div class="row-title">kopie-2.7.2.dmg</div>
+                    <div class="row-meta"><span>Finder</span><span>·</span><span>14 min ago</span></div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="kind">⚿</div>
+                  <div class="row-main">
+                    <div class="row-title">sk_live_••••••••••••••••••••</div>
+                    <div class="row-meta"><span>1Password</span><span>·</span><span>21 min ago</span><span class="tag">Sensitive</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <p class="caption">Settings → General — one quiet picker, defaulting to Automatic</p>
+        <div class="window" data-scheme="dark" id="settingsWindow" style="padding: 16px;">
+          <div class="canvas-base"></div>
+          <div class="festive-glow"></div>
+          <div class="snow" data-density="0.4"></div>
+          <div style="position:relative; z-index:2;">
+            <div class="settings-card">
+              <h3>General</h3>
+              <div class="set-row"><span>Launch at login</span><span class="val">Off</span></div>
+              <div class="set-row"><span>Show menu bar icon</span><span class="val">On</span></div>
+              <div class="set-row"><span>Appearance</span><span class="val">System</span></div>
+              <div class="set-section">
+                <div class="label">Seasonal</div>
+                <div class="set-row" style="padding-top:0;">
+                  <span>Festive touches</span>
+                  <div class="mini-seg">
+                    <span class="on">Automatic</span><span>Always</span><span>Off</span>
+                  </div>
+                </div>
+                <p class="caption">A quiet snowfall and a warm glow appear from late November through early January.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div>
+        <p class="caption">Menu bar popover — sparser snow, same glow, no new chrome</p>
+        <section class="window popover" data-scheme="dark" id="popoverWindow">
+          <div class="canvas-base"></div>
+          <div class="festive-garland" data-bulbs="7"></div>
+          <div class="festive-glow"></div>
+          <div class="snow" data-density="0.55"></div>
+          <div class="festive-trim" data-bulbs="7"></div>
+          <svg class="tree tree--pop" viewBox="0 0 24 32" aria-hidden="true">
+            <circle cx="12" cy="2.6" r="1.5"/>
+            <polygon points="12,4 18.5,13 5.5,13"/>
+            <polygon points="12,10 20.5,21 3.5,21"/>
+            <polygon points="12,17 22.5,29 1.5,29"/>
+            <rect x="10.4" y="29" width="3.2" height="2.6" rx=".6"/>
+          </svg>
+
+          <div class="pop-head">
+            <div class="brand-mark">K</div>
+            <span class="name">Kopie</span>
+            <span class="pill">128</span>
+          </div>
+          <div class="pop-search">⌕ &nbsp;Search…</div>
+          <div class="pop-rows">
+            <div class="pop-row sel">
+              <div class="kind">🔗</div>
+              <div class="t">github.com/Perigrino/Kopie</div>
+              <div class="time">now</div>
+            </div>
+            <div class="pop-row">
+              <div class="kind">≡</div>
+              <div class="t">Design tokens for the seasonal layer…</div>
+              <div class="time">2m</div>
+            </div>
+            <div class="pop-row">
+              <div class="kind">▧</div>
+              <div class="t">Screenshot 2026-11-30 at 09.41.png</div>
+              <div class="time">8m</div>
+            </div>
+            <div class="pop-row">
+              <div class="kind">▣</div>
+              <div class="t">kopie-2.7.2.dmg</div>
+              <div class="time">14m</div>
+            </div>
+          </div>
+          <div class="pop-foot">
+            <span><span class="kbd">↵</span> Paste</span>
+            <span><span class="kbd">⌥</span><span class="kbd">↵</span> Direct</span>
+            <span style="margin-left:auto;"><span class="kbd">⌘</span><span class="kbd">,</span> Settings</span>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <p class="caption">Launch splash — the seasonal line replaces “Hey there! 👋”</p>
+        <section class="window splash" data-scheme="dark" id="splashWindow">
+          <div class="splash-base"></div>
+          <div class="festive-glow" style="background: radial-gradient(380px 260px at 82% 0%, rgba(255,190,110,.22), transparent 70%);"></div>
+          <div class="snow" data-density="0.7"></div>
+          <div class="snowbank"></div>
+          <div class="festive-trim" data-bulbs="9"></div>
+          <svg class="tree tree--splash-l" viewBox="0 0 24 32" aria-hidden="true">
+            <circle cx="12" cy="2.6" r="1.5"/>
+            <polygon points="12,4 18.5,13 5.5,13"/>
+            <polygon points="12,10 20.5,21 3.5,21"/>
+            <polygon points="12,17 22.5,29 1.5,29"/>
+            <rect x="10.4" y="29" width="3.2" height="2.6" rx=".6"/>
+          </svg>
+          <svg class="tree tree--splash-r" viewBox="0 0 24 32" aria-hidden="true">
+            <circle cx="12" cy="2.6" r="1.5"/>
+            <polygon points="12,4 18.5,13 5.5,13"/>
+            <polygon points="12,10 20.5,21 3.5,21"/>
+            <polygon points="12,17 22.5,29 1.5,29"/>
+            <rect x="10.4" y="29" width="3.2" height="2.6" rx=".6"/>
+          </svg>
+
+          <div class="splash-content">
+            <div class="glass-icon">K</div>
+            <div class="greeting" id="greeting">
+              <span class="festive-line">Merry Christmas! 🎄</span>
+              <span class="plain-line">Hey there! 👋</span>
+            </div>
+            <div class="word">Kopie</div>
+            <div class="tagline">Everything you copy. Always within reach.</div>
+            <div class="sub">Text, images, links — whatever you copy, Kopie keeps it close and ready when you need it.</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <section class="notes">
+    <div class="note">
+      <h4>Cheap by design</h4>
+      <p>One <code>Canvas</code> at ~20 fps with a few dozen circles. No per-flake views, no timers, no images. The overlay is <code>allowsHitTesting(false)</code> and hidden from accessibility.</p>
+    </div>
+    <div class="note">
+      <h4>Respects the user</h4>
+      <p>Reduce Motion turns the fall into a still scatter. The whole layer is off by default outside <b>Nov 25 → Jan 6</b>, and can be forced on or off in Settings → General.</p>
+    </div>
+    <div class="note">
+      <h4>Edge details</h4>
+      <p>A hairline garland with tiny twinkling bulbs runs along the top and bottom edges, with little evergreens in the bottom corners, a soft snowbank on the splash, and a quiet tree + snowflake by the sidebar footer. Everything fades out with the Festive toggle.</p>
+    </div>
+  </section>
+
+<script>
+  const schemes = ["dark", "light"];
+  const schemeWindows = ["mainWindow", "popoverWindow", "splashWindow", "settingsWindow"];
+
+  function setScheme(scheme) {
+    schemeWindows.forEach(id => {
+      document.getElementById(id).setAttribute("data-scheme", scheme);
+    });
+    document.querySelectorAll("#schemeSeg button").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.scheme === scheme));
+    });
+  }
+
+  document.querySelectorAll("#schemeSeg button").forEach(b => {
+    b.addEventListener("click", () => setScheme(b.dataset.scheme));
+  });
+
+  const festiveSwitch = document.getElementById("festiveSwitch");
+  festiveSwitch.addEventListener("click", () => {
+    const on = festiveSwitch.getAttribute("aria-pressed") !== "true";
+    festiveSwitch.setAttribute("aria-pressed", String(on));
+    document.body.classList.toggle("festive-off", !on);
+  });
+
+  const motionSwitch = document.getElementById("motionSwitch");
+  motionSwitch.addEventListener("click", () => {
+    const on = motionSwitch.getAttribute("aria-pressed") !== "true";
+    motionSwitch.setAttribute("aria-pressed", String(on));
+    document.body.classList.toggle("reduce-motion", on);
+  });
+
+  // Deterministic pseudo-random so flakes stay put between renders.
+  function unit(i, salt) {
+    let x = (i * 374761393 + salt * 668265263) >>> 0;
+    x = (x ^ (x >>> 13)) >>> 0;
+    x = Math.imul(x, 1274126177) >>> 0;
+    x = (x ^ (x >>> 16)) >>> 0;
+    return (x % 100000) / 100000;
+  }
+
+  function buildSnow(container, count) {
+    container.innerHTML = "";
+    for (let i = 0; i < count; i++) {
+      const flake = document.createElement("span");
+      flake.className = "flake";
+      const size = 1.2 + unit(i, 3) * 2.6;
+      const dur = 9 + unit(i, 5) * 14;
+      flake.style.left = (unit(i, 1) * 100) + "%";
+      flake.style.width = size.toFixed(2) + "px";
+      flake.style.height = size.toFixed(2) + "px";
+      flake.style.setProperty("--op", (0.22 + unit(i, 7) * 0.5).toFixed(2));
+      flake.style.setProperty("--drift", ((unit(i, 9) - 0.5) * 60).toFixed(1) + "px");
+      flake.style.setProperty("--still", (unit(i, 11) * 100).toFixed(1) + "%");
+      flake.style.animationDuration = dur.toFixed(1) + "s";
+      flake.style.animationDelay = (-unit(i, 13) * dur).toFixed(1) + "s";
+      container.appendChild(flake);
+    }
+  }
+
+  function buildTrim(trim) {
+    const n = Number(trim.dataset.bulbs || 7);
+    const colors = ["#ffd27a", "#ff9a76", "#fff1d6", "#e9622f", "#ffc46b"];
+    for (let i = 0; i < n; i++) {
+      const bulb = document.createElement("span");
+      bulb.className = "bulb";
+      const t = n === 1 ? 0.5 : i / (n - 1);
+      bulb.style.left = (5 + t * 90) + "%";
+      bulb.style.setProperty("--bulb", colors[i % colors.length]);
+      bulb.style.animationDelay = (-unit(i, 17) * 4).toFixed(2) + "s";
+      bulb.style.animationDuration = (3.4 + unit(i, 19) * 2.8).toFixed(2) + "s";
+      trim.appendChild(bulb);
+    }
+  }
+
+  let baseDensity = 55;
+
+  function renderSnow() {
+    document.querySelectorAll(".snow").forEach(container => {
+      const factor = parseFloat(container.dataset.density || "1");
+      const count = Math.round(baseDensity * factor);
+      buildSnow(container, Math.max(0, count));
+    });
+  }
+
+  document.getElementById("density").addEventListener("input", e => {
+    baseDensity = Number(e.target.value);
+    renderSnow();
+  });
+
+  const greetings = {
+    nov: "Happy Holidays! ❄️",
+    dec: "Merry Christmas! 🎄",
+    jan: "Happy New Year! ✨"
+  };
+
+  document.querySelectorAll("#dateSeg button").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#dateSeg button").forEach(x => x.setAttribute("aria-pressed", "false"));
+      b.setAttribute("aria-pressed", "true");
+      document.querySelector("#greeting .festive-line").textContent = greetings[b.dataset.date];
+    });
+  });
+
+  renderSnow();
+  document.querySelectorAll(".festive-trim, .festive-garland").forEach(buildTrim);
+</script>
+</body>
+</html>
