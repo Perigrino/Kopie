@@ -60,7 +60,7 @@ struct SettingsView: View {
                 .frame(width: 1)
             content
         }
-        .frame(width: 660, height: 520)
+        .frame(width: 800, height: 580)
         .background(Theme.winBackground(for: scheme))
         // Every settings toggle renders as the spec's 38×22 gradient capsule.
         .toggleStyle(EmberToggleStyle())

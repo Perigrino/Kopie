@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import KopieCore
 
 /// Renders rich text (RTF or HTML) as formatted text using native SwiftUI
 /// `Text`, which paints correctly everywhere — including inside SwiftUI
@@ -22,10 +23,10 @@ struct RichTextRepresentation: View {
     }
 
     /// Outcome of resolving stored rich-text data for display. Checked
-    /// sendable: the attributed string is fully built (and never mutated)
-    /// before it crosses back to the main actor.
+    /// sendable: the document is fully built (and never mutated) before it
+    /// crosses back to the main actor.
     struct Resolved: @unchecked Sendable {
-        let text: NSAttributedString
+        let document: RichTextDocument
         /// True when the rich formatting (RTF/HTML) could not be parsed and a
         /// plain-text fallback is shown instead.
         let usedFallback: Bool
@@ -61,20 +62,24 @@ struct RichTextRepresentation: View {
         }
 
         if let rich = attributed, !isBlank(rich) {
-            return Resolved(text: normalized(rich), usedFallback: false)
+            return Resolved(document: RichTextNormalizer.normalize(rich), usedFallback: false)
         }
 
         // Rich formatting could not be displayed — fall back to plain text so
         // the Formatted tab is never blank.
         if let plain = fallbackText?.trimmingCharacters(in: .whitespacesAndNewlines), !plain.isEmpty {
-            return Resolved(text: NSAttributedString(string: fallbackText!), usedFallback: true)
+            return Resolved(document: RichTextNormalizer.normalizePlain(fallbackText!),
+                            usedFallback: true)
         }
         if let decoded = String(data: data, encoding: .utf8),
            !decoded.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return Resolved(text: NSAttributedString(string: decoded), usedFallback: true)
+            return Resolved(document: RichTextNormalizer.normalizePlain(decoded),
+                            usedFallback: true)
         }
         // Truly nothing renderable (empty copy) — keep whatever we parsed.
-        return Resolved(text: attributed ?? NSAttributedString(string: ""), usedFallback: true)
+        let document = attributed.map(RichTextNormalizer.normalize)
+            ?? RichTextNormalizer.normalizePlain("")
+        return Resolved(document: document, usedFallback: true)
     }
 
     var body: some View {

@@ -127,6 +127,10 @@ public enum CodeLanguageDetector {
         if lower.contains("import swiftui") || lower.contains("struct ") && text.contains("let ") && text.contains("{")
             || lower.contains("import foundation") { return .swift }
 
+        // A bare function with a Swift return arrow is Swift; Go (checked below)
+        // never uses `->`, so this cannot steal Go snippets.
+        if lower.contains("func ") && text.contains("->") && !lower.contains("package ") { return .swift }
+
         if lower.contains("fun ") && lower.contains("val ") || lower.contains("data class ") { return .kotlin }
 
         if lower.contains("package ") && lower.contains("func ") { return .go }

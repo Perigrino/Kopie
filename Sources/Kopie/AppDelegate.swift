@@ -185,7 +185,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             let hosting = NSHostingController(rootView: SettingsView().environmentObject(state))
             let win = NSWindow(contentViewController: hosting)
             win.title = "Settings"
-            win.setContentSize(NSSize(width: 660, height: 520))
+            win.setContentSize(NSSize(width: 800, height: 580))
             win.styleMask = [.titled, .closable]
             win.isReleasedWhenClosed = false
             win.center()

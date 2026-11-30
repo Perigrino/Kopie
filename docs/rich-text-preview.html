@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kopie — Rich Text Reader Preview</title>
+<style>
+  :root {
+    --accent: #E9622F;
+    --accent-magenta: #C42A63;
+    --accent-ink: #F08A5D;
+    --bg: #0F0D0C;
+    --bg-elev: #171412;
+    --card: rgba(255, 255, 255, 0.04);
+    --card-strong: rgba(255, 255, 255, 0.065);
+    --chip: rgba(255, 255, 255, 0.06);
+    --hairline: rgba(255, 255, 255, 0.10);
+    --text: #F2EDE8;
+    --text-secondary: #B8AFA6;
+    --text-tertiary: #8A8078;
+    --glow-1: rgba(233, 98, 47, 0.10);
+    --glow-2: rgba(196, 42, 99, 0.10);
+    --code-bg: #1E1E20;
+    --code-fg: #D4D4D6;
+    --code-gutter: #6E7681;
+    --mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Monaco, monospace;
+  }
+
+  body.light {
+    --accent-ink: #A8431F;
+    --bg: #F7F1E8;
+    --bg-elev: #FFF9F2;
+    --card: rgba(28, 20, 14, 0.035);
+    --card-strong: rgba(28, 20, 14, 0.06);
+    --chip: rgba(28, 20, 14, 0.06);
+    --hairline: rgba(28, 20, 14, 0.12);
+    --text: #241E19;
+    --text-secondary: #5E544B;
+    --text-tertiary: #8A7F74;
+    --glow-1: rgba(233, 98, 47, 0.10);
+    --glow-2: rgba(196, 42, 99, 0.07);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(620px 420px at 8% -8%, var(--glow-1), transparent 72%),
+      radial-gradient(680px 460px at 106% 108%, var(--glow-2), transparent 72%);
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 48px 32px 72px;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 28px;
+    align-items: flex-start;
+    margin-bottom: 36px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-size: 34px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0 0 10px;
+    font-weight: 700;
+  }
+
+  .sub {
+    max-width: 650px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .seg {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    background: var(--card);
+  }
+
+  .seg-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+
+  .seg-btn.active {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .panel { min-width: 0; }
+
+  .panel-label {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-bottom: 10px;
+  }
+
+  .panel-label span {
+    letter-spacing: 0;
+    text-transform: none;
+    font-weight: 400;
+  }
+
+  .window {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid var(--hairline);
+    background:
+      radial-gradient(520px 360px at 10% -6%, var(--glow-1), transparent 70%),
+      radial-gradient(560px 400px at 108% 112%, var(--glow-2), transparent 70%),
+      var(--bg-elev);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+
+  body.light .window { box-shadow: 0 24px 60px rgba(80, 50, 30, 0.14); }
+
+  /* ---------- Detail panel ---------- */
+
+  .detail-window {
+    width: 100%;
+    max-width: 520px;
+    min-height: 660px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .detail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px 10px;
+  }
+
+  .detail-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--text-tertiary);
+  }
+
+  .chips { display: flex; gap: 6px; }
+
+  .chip {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    color: var(--text-secondary);
+    background: var(--card);
+  }
+
+  .chip.active {
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-magenta));
+    border-color: transparent;
+  }
+
+  .view-switch {
+    display: flex;
+    gap: 6px;
+    padding: 0 18px 12px;
+  }
+
+  .view-btn {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--hairline);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .view-btn.active {
+    background: var(--card-strong);
+    color: var(--text);
+  }
+
+  .scroll-area {
+    padding: 0 18px 18px;
+    flex: 1;
+    overflow: visible;
+  }
+
+  /* ---------- Rich text reader ---------- */
+
+  .rich-card {
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .rich-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+
+  .rich-header .muted {
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .rich-body {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .rich-body > :first-child { margin-top: 0; }
+
+  .rich-body h1 {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    margin: 0 0 8px;
+  }
+
+  .rich-body h2 {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 16px 0 6px;
+  }
+
+  .rich-body h3 {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 12px 0 4px;
+  }
+
+  .rich-body p { margin: 0 0 8px; }
+  .rich-body strong { font-weight: 650; }
+  .rich-body em { font-style: italic; }
+  .rich-body u { text-decoration: underline; text-underline-offset: 2px; }
+
+  .rich-body a {
+    color: var(--accent-ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
+  }
+
+  .rich-body ul,
+  .rich-body ol {
+    margin: 0 0 8px;
+    padding-left: 20px;
+  }
+
+  .rich-body li { margin: 2px 0; }
+
+  .rich-body blockquote {
+    margin: 8px 0;
+    padding: 2px 0 2px 12px;
+    border-left: 2px solid var(--accent);
+    color: var(--text-secondary);
+    font-style: italic;
+  }
+
+  .rich-body code.inline {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--chip);
+    border: 1px solid var(--hairline);
+    border-radius: 5px;
+    padding: 1px 5px;
+  }
+
+  .image-placeholder {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-tertiary);
+    background: var(--chip);
+    border: 1px dashed var(--hairline);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  /* ---------- Old / current view ---------- */
+
+  .rich-card.old {
+    background: #1E1E20;
+    border-color: rgba(255, 255, 255, 0.08);
+    color: #D4D4D6;
+  }
+
+  .rich-card.old .rich-header { color: #8A8A8E; }
+
+  .rich-card.old .old-body {
+    font-family: Georgia, "Times New Roman", serif;
+  }
+
+  .rich-card.old .old-body h1 {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0 0 12px;
+    color: #F0F0F2;
+  }
+
+  .rich-card.old .old-body h2 {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 20px 0 8px;
+    color: #F0F0F2;
+  }
+
+  .rich-card.old .old-body p {
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 0 0 12px;
+    color: #D4D4D6;
+  }
+
+  .rich-card.old .old-body pre {
+    margin: 12px 0 0;
+    padding: 12px;
+    background: #141416;
+    border-radius: 8px;
+    overflow: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.5;
+    color: #D4D4D6;
+  }
+
+  .old-note {
+    margin-top: 10px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--text-tertiary);
+  }
+
+  /* ---------- Code cards ---------- */
+
+  .code-card {
+    background: var(--code-bg);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 8px 0 10px;
+  }
+
+  .code-card .code-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    color: #A9A9AD;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .code-card pre {
+    margin: 0;
+    padding: 10px 12px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--code-fg);
+  }
+
+  .code-card code { font-family: inherit; }
+  .code-card.nested pre { font-size: 11.5px; padding: 9px 11px; }
+  .code-card.compact-code pre { font-size: 11px; }
+
+  .code-card.full .code-body { display: flex; }
+
+  .code-card.full .gutter {
+    padding: 10px 8px 10px 12px;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--code-gutter);
+    user-select: none;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .code-card.full pre { padding-left: 12px; flex: 1; }
+
+  /* Kopie syntax palette */
+  .kw    { color: #C586C0; }
+  .typ   { color: #4EC9B0; }
+  .fn    { color: #DCDCAA; }
+  .str   { color: #CE9178; }
+  .num   { color: #B5CEA8; }
+  .com   { color: #6A9955; }
+  .key   { color: #8CD4E0; }
+  .plain { color: #D4D4D6; }
+
+  /* ---------- Popover ---------- */
+
+  .popover-window {
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .search {
+    margin: 14px 14px 10px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    color: var(--text-tertiary);
+    font-size: 12px;
+  }
+
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 8px;
+  }
+
+  .row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 9px;
+  }
+
+  .row.active {
+    background: var(--card-strong);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+
+  .row-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--chip);
+    color: var(--text-secondary);
+    flex: none;
+  }
+
+  .row-icon.code {
+    font-family: var(--mono);
+    color: var(--accent-ink);
+  }
+
+  .row-main { min-width: 0; }
+
+  .row-title {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .row-title.mono {
+    font-family: var(--mono);
+    font-size: 11.5px;
+  }
+
+  .row-meta {
+    font-size: 10px;
+    color: var(--text-tertiary);
+    margin-top: 2px;
+  }
+
+  .popover-footer {
+    display: flex;
+    gap: 14px;
+    padding: 12px 16px;
+    margin-top: 10px;
+    border-top: 1px solid var(--hairline);
+    color: var(--text-tertiary);
+    font-size: 10px;
+  }
+
+  .bubble-wrap { margin-top: 22px; }
+
+  .bubble {
+    width: 330px;
+    max-width: 100%;
+    border-radius: 14px;
+    border: 1px solid var(--hairline);
+    background: var(--bg-elev);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    padding: 10px;
+  }
+
+  body.light .bubble { box-shadow: 0 18px 40px rgba(80, 50, 30, 0.12); }
+
+  .rich-card.compact { padding: 12px; }
+
+  .rich-card.compact .rich-body {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .rich-card.compact .rich-body h3 {
+    font-size: 13.5px;
+    margin: 0 0 6px;
+  }
+
+  .rich-card.compact .rich-body p { margin: 0 0 6px; }
+  .rich-card.compact .code-card { margin: 6px 0 8px; }
+
+  /* ---------- Whole-item code ---------- */
+
+  .wide { margin-top: 34px; }
+
+  .code-card.full {
+    max-width: 760px;
+    margin-top: 0;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: 14px;
+  }
+
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .legend i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  .note {
+    max-width: 760px;
+    margin: 10px 0 0;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--text-tertiary);
+  }
+
+  .footer {
+    margin-top: 44px;
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline);
+    color: var(--text-tertiary);
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .footer strong { color: var(--text-secondary); }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .topbar { flex-direction: column; }
+    .detail-window, .popover-window { max-width: none; }
+    .page { padding: 32px 20px 56px; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">Kopie · visual preview</div>
+        <h1>Rich text, made readable</h1>
+        <p class="sub">
+          A normalized reader for copied documents, with code blocks re-highlighted in
+          Kopie's own palette. The same component is used in the detail panel and the
+          menu-bar preview bubble.
+        </p>
+      </div>
+      <div class="seg" id="themeSeg">
+        <button class="seg-btn active" data-theme="dark">Dark</button>
+        <button class="seg-btn" data-theme="light">Light</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- Detail panel -->
+      <section class="panel">
+        <div class="panel-label">Detail panel <span>· main window</span></div>
+        <div class="window detail-window">
+          <div class="detail-head">
+            <div class="detail-title">TEXT · RICH</div>
+            <div class="chips">
+              <span class="chip">Plain text</span>
+              <span class="chip active">Formatted</span>
+            </div>
+          </div>
+
+          <div class="view-switch" id="viewSwitch">
+            <button class="view-btn active" data-view="new">New reader</button>
+            <button class="view-btn" data-view="old">Current view</button>
+          </div>
+
+          <div class="scroll-area">
+            <!-- New normalized reader -->
+            <div id="newView">
+              <div class="rich-card">
+                <div class="rich-header"><span>Rich text</span><span class="muted">Reader</span></div>
+                <div class="rich-body">
+                  <h1>Shipping a reliable clipboard manager</h1>
+                  <p>
+                    When someone copies something, they expect it to be there.
+                    <strong>Every time.</strong> This is the story of how we made capture
+                    <em>boringly reliable</em> — and why the details matter.
+                  </p>
+                  <p><a href="#">Read the full design note</a></p>
+
+                  <h2>Why capture reliability matters</h2>
+                  <p>
+                    Clipboard history is only useful if it is complete. A missing item is
+                    not a small bug; it is a broken promise.
+                  </p>
+                  <blockquote>If a copy is lost, the user blames the app — not the pasteboard.</blockquote>
+
+                  <h3>The pipeline</h3>
+                  <ol>
+                    <li>Detect the change with <code class="inline">changeCount</code>.</li>
+                    <li>Capture the available flavors from <code class="inline">NSPasteboard.general</code>.</li>
+                    <li>Enqueue the snapshot and return immediately.</li>
+                    <li>Process and persist on a serial background queue.</li>
+                  </ol>
+
+                  <p>The core loop is small:</p>
+                  <div class="code-card nested">
+                    <div class="code-head"><span>Swift</span><span>Copied from Xcode</span></div>
+                    <pre><code><span class="kw">struct</span> <span class="typ">ClipboardItem</span>: <span class="typ">Identifiable</span> {
+    <span class="kw">let</span> id: <span class="typ">Int64</span>
+    <span class="kw">let</span> text: <span class="typ">String</span>
+    <span class="kw">var</span> isFavorite: <span class="typ">Bool</span> = <span class="kw">false</span>
+
+    <span class="kw">func</span> <span class="fn">preview</span>(limit: <span class="typ">Int</span> = <span class="num">80</span>) -&gt; <span class="typ">String</span> {
+        text.count &lt;= limit ? text : <span class="typ">String</span>(text.<span class="fn">prefix</span>(limit)) + <span class="str">"…"</span>
+    }
+}</code></pre>
+                  </div>
+
+                  <p>Everything else — search, favorites, paste — sits on top of that guarantee.</p>
+
+                  <h2>What changed</h2>
+                  <ul>
+                    <li><strong>Normalized typography:</strong> one readable scale, no 36 pt headings in a 440 pt panel.</li>
+                    <li><strong>Consistent code:</strong> the same palette in the detail panel and the popover.</li>
+                    <li><strong>Nested code cards:</strong> fenced blocks keep their syntax colors without becoming the whole view.</li>
+                  </ul>
+
+                  <p>
+                    <span class="image-placeholder">[image]</span>
+                    Inline images are replaced with a quiet placeholder.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Current raw view -->
+            <div id="oldView" hidden>
+              <div class="rich-card old">
+                <div class="rich-header"><span>Rich Text</span></div>
+                <div class="old-body">
+                  <h1>Shipping a reliable clipboard manager</h1>
+                  <p>
+                    When someone copies something, they expect it to be there.
+                    <strong>Every time.</strong> This is the story of how we made capture
+                    <em>boringly reliable</em> — and why the details matter.
+                  </p>
+                  <p><a href="#" style="color:#CE9178;">Read the full design note</a></p>
+                  <h2>Why capture reliability matters</h2>
+                  <p>
+                    Clipboard history is only useful if it is complete. A missing item is
+                    not a small bug; it is a broken promise.
+                  </p>
+                  <pre>struct ClipboardItem: Identifiable {
+    let id: Int64
+    let text: String
+    var isFavorite: Bool = false
+
+    func preview(limit: Int = 80) -&gt; String {
+        text.count &lt;= limit ? text : String(text.prefix(limit)) + "…"
+    }
+}</pre>
+                </div>
+              </div>
+              <p class="old-note">
+                Current behaviour: source typography is preserved 1:1, so a 36 pt heading
+                stays 36 pt here, and rich text is shown inside the always-dark code card.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Menu-bar popover + preview bubble -->
+      <section class="panel">
+        <div class="panel-label">Menu-bar popover <span>· 440 pt</span></div>
+        <div class="window popover-window">
+          <div class="search">Search clipboard…</div>
+          <div class="rows">
+            <div class="row active">
+              <div class="row-icon">T</div>
+              <div class="row-main">
+                <div class="row-title">Shipping a reliable clipboard manager</div>
+                <div class="row-meta">Text · Rich · just now</div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="row-icon code">{ }</div>
+              <div class="row-main">
+                <div class="row-title mono">func preview(limit: Int = 80) -&gt; String {</div>
+                <div class="row-meta">Code · Swift · 2m ago</div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="row-icon">↗</div>
+              <div class="row-main">
+                <div class="row-title">https://github.com/Perigrino/Kopie</div>
+                <div class="row-meta">Link · 5m ago</div>
+              </div>
+            </div>
+          </div>
+          <div class="popover-footer">
+            <span>↵ Paste</span>
+            <span>⌘C Copy</span>
+            <span>⌫ Delete</span>
+          </div>
+        </div>
+
+        <div class="bubble-wrap">
+          <div class="panel-label">Preview bubble <span>· 330 pt</span></div>
+          <div class="bubble">
+            <div class="rich-card compact">
+              <div class="rich-header"><span>Rich text</span><span class="muted">Preview</span></div>
+              <div class="rich-body">
+                <h3>Shipping a reliable clipboard manager</h3>
+                <p>
+                  When someone copies something, they expect it to be there.
+                  <strong>Every time.</strong>
+                </p>
+                <p>
+                  The pipeline uses <code class="inline">changeCount</code> and a bounded
+                  queue.
+                </p>
+                <div class="code-card nested compact-code">
+                  <div class="code-head"><span>Swift</span><span>3 lines</span></div>
+                  <pre><code><span class="kw">func</span> <span class="fn">preview</span>(limit: <span class="typ">Int</span> = <span class="num">80</span>) -&gt; <span class="typ">String</span> {
+    text.count &lt;= limit ? text : <span class="typ">String</span>(text.<span class="fn">prefix</span>(limit)) + <span class="str">"…"</span>
+}</code></pre>
+                </div>
+                <p><a href="#">Read the full design note</a></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Whole-item code -->
+    <section class="panel wide">
+      <div class="panel-label">Whole-item code <span>· re-highlighted with Kopie's palette</span></div>
+      <div class="code-card full">
+        <div class="code-head"><span>JSON</span><span>Copy</span></div>
+        <div class="code-body">
+          <div class="gutter">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</div>
+          <pre><code><span class="plain">{</span>
+  <span class="key">"name"</span><span class="plain">:</span> <span class="str">"Kopie"</span><span class="plain">,</span>
+  <span class="key">"version"</span><span class="plain">:</span> <span class="str">"2.7.2"</span><span class="plain">,</span>
+  <span class="key">"localOnly"</span><span class="plain">:</span> <span class="kw">true</span><span class="plain">,</span>
+  <span class="key">"features"</span><span class="plain">: [</span>
+    <span class="str">"clipboard"</span><span class="plain">,</span>
+    <span class="str">"ocr"</span><span class="plain">,</span>
+    <span class="str">"sparkle"</span>
+  <span class="plain">]</span>
+<span class="plain">}</span></code></pre>
+        </div>
+      </div>
+      <p class="note">
+        Whole-item code keeps the existing code card: line numbers, language chip, copy
+        button, and the same syntax palette as nested blocks.
+      </p>
+      <div class="legend">
+        <span><i style="background:#C586C0"></i>keyword</span>
+        <span><i style="background:#4EC9B0"></i>type</span>
+        <span><i style="background:#DCDCAA"></i>function / method</span>
+        <span><i style="background:#CE9178"></i>string</span>
+        <span><i style="background:#B5CEA8"></i>number</span>
+        <span><i style="background:#6A9955"></i>comment</span>
+        <span><i style="background:#8CD4E0"></i>JSON key</span>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <strong>Static preview only.</strong> No app files have been changed. Approve the
+      reader and code treatment, then I'll implement it in the detail panel and the
+      menu-bar preview, with the normalizer unit-tested in <code>KopieCore</code>.
+    </footer>
+  </div>
+
+  <script>
+    const themeButtons = document.querySelectorAll('#themeSeg .seg-btn');
+    themeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const theme = btn.dataset.theme;
+        document.body.classList.toggle('light', theme === 'light');
+        themeButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    const viewButtons = document.querySelectorAll('#viewSwitch .view-btn');
+    const newView = document.getElementById('newView');
+    const oldView = document.getElementById('oldView');
+    viewButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const view = btn.dataset.view;
+        newView.hidden = view !== 'new';
+        oldView.hidden = view !== 'old';
+        viewButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+  </script>
+</body>
+</html>

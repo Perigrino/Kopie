@@ -142,35 +142,21 @@ struct DetailsPanel: View {
     /// blank). Kicks the one background parse via `AppState.loadRich` —
     /// never `resolve()` directly here: the WebKit round-trip it makes can
     /// hang the main thread. Shows plain text until the parse lands (the
-    /// cache is @Published, so this re-renders when ready). Rendered on the
-    /// shared dark code card so it reads like the code tab.
-    private func richFormattedView(data: Data, isHTML: Bool) -> some View {
-        if state.cachedRich(for: item) == nil {
-            state.loadRich(item, data: data, isHTML: isHTML)
-        }
+    /// cache is @Published, so this re-renders when ready).
+    ///
+    /// A rich item that is essentially one code payload (an IDE copy) is
+    /// routed to the full code card, with the same syntax palette; everything
+    /// else renders in the normalized reader card.
+    @ViewBuilder private func richFormattedView(data: Data, isHTML: Bool) -> some View {
+        let _ = state.loadRich(item, data: data, isHTML: isHTML)
         let resolved = state.cachedRich(for: item)
-        return DarkCodeCard(header: {
-            HStack(spacing: 8) {
-                Text("Rich Text")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(CodeCardPalette.fg)
-                Spacer()
-                if resolved?.usedFallback == true {
-                    Label("Plain-text fallback", systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption2)
-                        .foregroundStyle(CodeCardPalette.gutter)
-                }
-            }
-        }, content: {
-            ScrollView {
-                RichTextRepresentation(
-                    attributed: resolved?.text
-                        ?? NSAttributedString(string: item.text ?? ""),
-                    onDark: true)
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        })
+        let document = resolved?.document
+            ?? RichTextNormalizer.normalizePlain(item.text ?? "")
+        if document.isCodeDominant, let language = document.dominantCodeLanguage {
+            FormattedCodeView(content: document.plainText, language: language)
+        } else {
+            RichTextCard(document: document, usedFallback: resolved?.usedFallback ?? false)
+        }
     }
 
     @ViewBuilder private var content: some View {

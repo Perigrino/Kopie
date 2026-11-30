@@ -371,7 +371,15 @@ struct PreviewBubbleView: View {
                            isHTML: item.richTextRelPath?.hasSuffix(".html") ?? false)
         }
         let plain = item.text ?? item.preview
-        return richBody(state.cachedRich(for: item)?.text ?? NSAttributedString(string: plain))
+        let document = state.cachedRich(for: item)?.document
+            ?? RichTextNormalizer.normalizePlain(plain)
+        let height = min(Self.maxHeight,
+                         RichTextMetrics.height(document: document, width: Self.maxWidth))
+        return ScrollView {
+            RichTextReader(document: document, compact: true)
+                .frame(width: Self.maxWidth, alignment: .leading)
+        }
+        .frame(width: Self.maxWidth, height: max(44, height))
     }
 
     @ViewBuilder private func plainBody(_ text: String) -> some View {
@@ -391,26 +399,6 @@ struct PreviewBubbleView: View {
             ScrollView {
                 Text(text)
                     .font(.body)
-                    .frame(width: Self.maxWidth, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(width: Self.maxWidth, height: Self.maxHeight)
-        }
-    }
-
-    @ViewBuilder private func richBody(_ attributed: NSAttributedString) -> some View {
-        let full = attributed.boundingRect(
-            with: NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude),
-            options: [.usesLineFragmentOrigin])
-        if full.width <= Self.maxWidth, full.height <= Self.maxHeight {
-            RichTextRepresentation(attributed: attributed)
-                .fixedSize(horizontal: true, vertical: true)
-        } else if full.height <= Self.maxHeight {
-            RichTextRepresentation(attributed: attributed)
-                .frame(width: Self.maxWidth, alignment: .leading)
-        } else {
-            ScrollView {
-                RichTextRepresentation(attributed: attributed)
                     .frame(width: Self.maxWidth, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
