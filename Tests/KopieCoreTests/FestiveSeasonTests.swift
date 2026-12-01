@@ -17,8 +17,8 @@ final class FestiveSeasonTests: XCTestCase {
     func testWindowBoundaries() {
         let calendar = utcCalendar()
         XCTAssertFalse(FestiveSeason.isActive(on: date(2026, 11, 24), calendar: calendar))
-        XCTAssertTrue(FestiveSeason.isActive(on: date(2026, 11, 25), calendar: calendar))
-        XCTAssertTrue(FestiveSeason.isActive(on: date(2026, 11, 30), calendar: calendar))
+        XCTAssertFalse(FestiveSeason.isActive(on: date(2026, 11, 25), calendar: calendar))
+        XCTAssertFalse(FestiveSeason.isActive(on: date(2026, 11, 30), calendar: calendar))
         XCTAssertTrue(FestiveSeason.isActive(on: date(2026, 12, 1), calendar: calendar))
         XCTAssertTrue(FestiveSeason.isActive(on: date(2026, 12, 25), calendar: calendar))
         XCTAssertTrue(FestiveSeason.isActive(on: date(2026, 12, 31), calendar: calendar))
@@ -56,24 +56,23 @@ final class FestiveSeasonTests: XCTestCase {
                        "Merry Christmas! 🎄")
         XCTAssertEqual(FestiveSeason.greeting(on: date(2027, 1, 1), calendar: calendar),
                        "Happy New Year! ✨")
-        XCTAssertEqual(FestiveSeason.greeting(on: date(2026, 11, 25), calendar: calendar),
-                       "Happy Holidays! ❄️")
+        XCTAssertNil(FestiveSeason.greeting(on: date(2026, 11, 25), calendar: calendar))
         XCTAssertNil(FestiveSeason.greeting(on: date(2026, 7, 4), calendar: calendar))
     }
 
     func testNextTransition() {
         let calendar = utcCalendar()
         XCTAssertEqual(FestiveSeason.nextTransition(after: date(2026, 11, 20), calendar: calendar),
-                       date(2026, 11, 25))
+                       date(2026, 12, 1))
         XCTAssertEqual(FestiveSeason.nextTransition(after: date(2026, 11, 26), calendar: calendar),
-                       date(2027, 1, 7))
+                       date(2026, 12, 1))
         XCTAssertEqual(FestiveSeason.nextTransition(after: date(2026, 12, 31), calendar: calendar),
                        date(2027, 1, 7))
         XCTAssertEqual(FestiveSeason.nextTransition(after: date(2027, 1, 3), calendar: calendar),
                        date(2027, 1, 7))
         XCTAssertEqual(FestiveSeason.nextTransition(after: date(2027, 1, 7), calendar: calendar),
-                       date(2027, 11, 25))
+                       date(2027, 12, 1))
         XCTAssertEqual(FestiveSeason.nextTransition(after: date(2026, 7, 4), calendar: calendar),
-                       date(2026, 11, 25))
+                       date(2026, 12, 1))
     }
 }

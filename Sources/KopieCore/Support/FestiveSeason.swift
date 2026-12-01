@@ -28,7 +28,7 @@ public enum FestiveMode: String, CaseIterable, Codable, Identifiable, Sendable {
     public var caption: String {
         switch self {
         case .automatic:
-            "A quiet snowfall and a warm glow appear from late November through early January."
+            "A quiet snowfall and a warm glow appear from December 1 through early January."
         case .always:
             "Keep the seasonal snowfall and warm glow on all year."
         case .off:
@@ -39,9 +39,9 @@ public enum FestiveMode: String, CaseIterable, Codable, Identifiable, Sendable {
 
 /// The seasonal window and the rules that decide whether festive touches show.
 ///
-/// The window is **November 25 → January 6** inclusive (the run from late
-/// November into Epiphany). Dates are judged in the user's local calendar so
-/// the season begins and ends at their local midnight.
+/// The window is **December 1 → January 6** inclusive. Dates are judged in
+/// the user's local calendar so the season begins and ends at their local
+/// midnight.
 ///
 /// Pure and dependency-free so the behaviour is unit-testable with a fixed
 /// calendar/time zone instead of the wall clock.
@@ -96,9 +96,9 @@ public enum FestiveSeason {
                                       calendar: Calendar = .current) -> Date? {
         let year = calendar.component(.year, from: date)
         let candidates = [
-            calendar.date(from: DateComponents(year: year, month: 11, day: 25)),
+            calendar.date(from: DateComponents(year: year, month: 12, day: 1)),
             calendar.date(from: DateComponents(year: year + 1, month: 1, day: 7)),
-            calendar.date(from: DateComponents(year: year - 1, month: 11, day: 25)),
+            calendar.date(from: DateComponents(year: year - 1, month: 12, day: 1)),
             calendar.date(from: DateComponents(year: year, month: 1, day: 7))
         ].compactMap { $0 }
         return candidates.filter { $0 > date }.min()
