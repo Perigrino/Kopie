@@ -1,5 +1,23 @@
 # Kopie Release Notes
 
+## 2.7.7
+
+**Update notifications, polished.**
+
+The new banner now reads like a sentence instead of raw Markdown.
+
+- Markdown emphasis, code ticks and list markers are stripped from the banner summary, so "**Get notified when an update is ready.**" arrives as plain text.
+- Everything else is unchanged: one banner per release, a "View Update" action, automatic dismissal once you act, and Sparkle's own window whenever notifications are off or blocked.
+- Updating from 2.7.4 or earlier? This release also brings the update-notification feature and the rich-text reader described below.
+
+**Fixes**
+
+- Banner summaries could show trailing "**" from bold release-note headings.
+
+**Under the hood**
+
+- 212 tests pass; release build verified.
+
 ## 2.7.6
 
 **Get notified the moment an update is ready.**
