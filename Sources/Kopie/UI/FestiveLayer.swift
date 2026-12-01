@@ -21,12 +21,6 @@ final class FestiveSchedule: ObservableObject {
     static let shared = FestiveSchedule()
 
     @Published private(set) var isActive: Bool
-    @Published var mode: FestiveMode {
-        didSet {
-            settings.festiveMode = mode
-            refresh()
-        }
-    }
 
     private let settings: SettingsStore
     private var timer: Timer?
@@ -34,16 +28,14 @@ final class FestiveSchedule: ObservableObject {
 
     init(settings: SettingsStore = .shared) {
         self.settings = settings
-        let mode = settings.festiveMode
-        self.mode = mode
-        self.isActive = FestiveSeason.shouldShow(mode)
+        self.isActive = FestiveSeason.isActive()
         observeSystemChanges()
         scheduleNextBoundary()
     }
 
     /// Recompute from the wall clock and re-arm the next boundary.
     func refresh() {
-        let active = FestiveSeason.shouldShow(mode)
+        let active = FestiveSeason.isActive()
         if active != isActive { isActive = active }
         scheduleNextBoundary()
     }
@@ -69,8 +61,7 @@ final class FestiveSchedule: ObservableObject {
     private func scheduleNextBoundary() {
         timer?.invalidate()
         timer = nil
-        guard mode == .automatic,
-              let next = FestiveSeason.nextTransition(after: .now) else { return }
+        guard let next = FestiveSeason.nextTransition(after: .now) else { return }
         // +1 s grace so the boundary has definitely passed.
         let delay = max(1, next.timeIntervalSinceNow + 1)
         timer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in

@@ -11,7 +11,6 @@ struct SettingsGeneralTab: View {
     /// Mirrors SettingsStore.appearance so the picker reflects live changes
     /// made from the status menu too.
     @State private var appearance: SettingsStore.AppAppearance = SettingsStore.shared.appearance
-    @ObservedObject private var festive = FestiveSchedule.shared
     @AppStorage(SettingsStore.Keys.pasteDirect) private var pasteDirect = true
     @AppStorage(SettingsStore.Keys.pasteAsPlainText) private var pasteAsPlainText = false
     @AppStorage(SettingsStore.Keys.showMenuBarPreview) private var showMenuBarPreview = true
@@ -111,18 +110,6 @@ struct SettingsGeneralTab: View {
                 }
             } header: {
                 Text("Landing page")
-            }
-            Section {
-                Picker("Festive touches", selection: $festive.mode) {
-                    ForEach(FestiveMode.allCases) { mode in
-                        Text(mode.label).tag(mode)
-                    }
-                }
-                Text(festive.mode.caption)
-                    .font(.caption).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            } header: {
-                Text("Seasonal")
             }
             Section {
                 Toggle("Show hover preview", isOn: $showMenuBarPreview)
