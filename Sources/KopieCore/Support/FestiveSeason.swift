@@ -52,9 +52,9 @@ public enum FestiveSeason {
         let parts = calendar.dateComponents([.month, .day], from: date)
         guard let month = parts.month, let day = parts.day else { return false }
         switch month {
-        case 11: return day >= 25          // Nov 25 → Nov 30
-        case 12: return true              // all of December
-        case 1:  return day <= 6           // Jan 1 → Jan 6
+        case 11: return false                  // off until December
+        case 12: return true                   // all of December
+        case 1:  return day <= 6               // Jan 1 → Jan 6
         default: return false
         }
     }
@@ -91,7 +91,7 @@ public enum FestiveSeason {
     }
 
     /// The next instant the window opens or closes, strictly after `date`.
-    /// Boundaries are local midnight on Nov 25 (open) and Jan 7 (close).
+    /// Boundaries are local midnight on Dec 1 (open) and Jan 7 (close).
     public static func nextTransition(after date: Date = .now,
                                       calendar: Calendar = .current) -> Date? {
         let year = calendar.component(.year, from: date)
