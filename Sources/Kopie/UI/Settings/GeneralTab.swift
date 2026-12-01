@@ -14,6 +14,7 @@ struct SettingsGeneralTab: View {
     @AppStorage(SettingsStore.Keys.pasteDirect) private var pasteDirect = true
     @AppStorage(SettingsStore.Keys.pasteAsPlainText) private var pasteAsPlainText = false
     @AppStorage(SettingsStore.Keys.showMenuBarPreview) private var showMenuBarPreview = true
+    @AppStorage(SettingsStore.Keys.updateNotificationsEnabled) private var notifyOnUpdate = true
     /// Live state of the Accessibility grant. Re-checked whenever the app comes
     /// back to the foreground, because granting it in System Settings is the
     /// one action that changes it — and that always means leaving this app.
@@ -124,6 +125,7 @@ struct SettingsGeneralTab: View {
                     .onChange(of: autoCheckUpdates) { on in
                         UpdaterCoordinator.shared.setAutomaticallyChecksForUpdates(on)
                     }
+                Toggle("Notify me when an update is available", isOn: $notifyOnUpdate)
                 HStack {
                     Button("Check for Updates…") {
                         UpdaterCoordinator.shared.checkForUpdates()
@@ -142,6 +144,9 @@ struct SettingsGeneralTab: View {
                     }
                 }
                 Text("Updates are checked at most once a day. Downloads are EdDSA-signed and verified before they replace the app; you can skip a version or be reminded later.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Because Kopie lives in the menu bar, a new version is announced with a notification you can click to open the update. If banners are off for Kopie in System Settings → Notifications, allow them there.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } header: {

@@ -51,6 +51,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     func applicationDidFinishLaunching(_ note: Notification) {
         NSApp.setActivationPolicy(.accessory)
         applyAppearance()
+        // Install the notification delegate and the "update available" category
+        // before anything can post; permission itself is requested lazily.
+        KopieNotifications.prepare()
+        // Manual check: posts the real banner so the tap-to-update path can be
+        // exercised without waiting for a release. Requires the .app bundle.
+        if CommandLine.arguments.contains("--smoke-post-update-notification") {
+            KopieNotifications.updateAvailable(
+                version: AppVersion.short,
+                notes: "This is a test banner from the update pipeline.",
+                force: true)
+            KopieNotifications.smokeReportStatus()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                KopieNotifications.smokeReportStatus()
+            }
+        }
         // App Intents surface: hand the live state to the intents bridge.
         KopieStateBridge.register(KopieStateHandle(state: state))
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)

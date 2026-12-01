@@ -47,6 +47,8 @@ public final class SettingsStore: @unchecked Sendable {
         public static let groupedCaptures = "groupedCaptures"
         public static let screenShieldMode = "screenShieldMode"
         public static let festiveMode = "festiveMode"
+        /// Post a Notification Center banner when a new version is found.
+        public static let updateNotificationsEnabled = "updateNotificationsEnabled"
     }
 
     /// Bump when adding a new migration step.
