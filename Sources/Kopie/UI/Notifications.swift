@@ -114,7 +114,10 @@ enum KopieNotifications {
         }
         UNUserNotificationCenter.current().getDeliveredNotifications { notes in
             let ids = notes.map(\.request.identifier).filter { $0.hasPrefix("kopie.update") }
-            NSLog("SMOKE notify delivered=%ld update=%ld", notes.count, ids.count)
+            NSLog("SMOKE notify delivered=%ld update=%ld body=%@",
+                  notes.count,
+                  ids.count,
+                  notes.first?.request.content.body ?? "none")
         }
     }
 
@@ -150,7 +153,13 @@ enum KopieNotifications {
     private static func summary(from notes: String?) -> String {
         let fallback = "A new version is ready to download."
         guard let notes, !notes.isEmpty else { return fallback }
-        let lines: [String] = notes
+        // Strip the Markdown ornaments that would read as noise in a banner
+        // ("**bold**", "`code`", list markers) while keeping the words.
+        let cleaned = notes
+            .replacingOccurrences(of: "**", with: "")
+            .replacingOccurrences(of: "__", with: "")
+            .replacingOccurrences(of: "`", with: "")
+        let lines: [String] = cleaned
             .components(separatedBy: .newlines)
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty && !$0.hasPrefix("#") }
@@ -158,6 +167,9 @@ enum KopieNotifications {
                 var text = line
                 while let first = text.first, "-*_>•# ".contains(first) {
                     text.removeFirst()
+                }
+                while let last = text.last, " *_".contains(last) {
+                    text.removeLast()
                 }
                 return text.trimmingCharacters(in: .whitespaces)
             }

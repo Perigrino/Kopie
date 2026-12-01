@@ -59,7 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         if CommandLine.arguments.contains("--smoke-post-update-notification") {
             KopieNotifications.updateAvailable(
                 version: AppVersion.short,
-                notes: "This is a test banner from the update pipeline.",
+                notes: "**Get notified when an update is ready.**\n\nKopie posts a banner for scheduled checks.",
                 force: true)
             KopieNotifications.smokeReportStatus()
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
