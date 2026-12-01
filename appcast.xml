@@ -3,14 +3,36 @@
     <channel>
         <title>Kopie</title>
         <item>
-            <title>2.7.4</title>
-            <pubDate>Tue, 01 Dec 2026 10:25:26 +0000</pubDate>
-            <sparkle:version>136</sparkle:version>
-            <sparkle:shortVersionString>2.7.4</sparkle:shortVersionString>
+            <title>2.7.6</title>
+            <pubDate>Tue, 01 Dec 2026 11:16:23 +0000</pubDate>
+            <sparkle:version>143</sparkle:version>
+            <sparkle:shortVersionString>2.7.6</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <sparkle:releaseNotesLink>https://github.com/Perigrino/Kopie/releases/download/v2.7.4/Kopie-2.7.4.md</sparkle:releaseNotesLink>
-            <enclosure url="https://github.com/Perigrino/Kopie/releases/download/v2.7.4/Kopie-2.7.4.dmg" length="4111230" type="application/octet-stream" sparkle:edSignature="/oAsHJ+1efnUzQw576MQq4qQj2+4sfPgDGA3IPOle3NVTDnkkqEeSDZzIB1iFbROjleMIDVC2JNUbpOWtJJGDQ=="/>
+            <description sparkle:format="markdown"><![CDATA[**Get notified the moment an update is ready.**
+
+Kopie is a menu-bar app, so Sparkle's update window could open behind your other apps and scheduled checks were easy to miss. Now a Notification Center banner tells you a new version exists — click it and the update window opens with these exact notes.
+
+- New banner: "Kopie 2.7.6 is available", with a short summary of what changed.
+- A "View Update" action on the banner takes you straight to the download.
+- One banner per release: a newer version replaces the old one instead of stacking.
+- Tapping the banner — or choosing "Remind Me Later" / "Skip This Version" — clears it automatically.
+- Checks you start yourself ("Check for Updates…", the status menu) still use Sparkle's own window, with no duplicate banner.
+- New setting: **Settings → General → Software Update → Notify me when an update is available** (on by default).
+- If notifications are off or blocked in System Settings, the standard update window still appears, so releases are never silent.
+
+**Fixes**
+
+- The festive schedule now re-arms its boundaries on the correct dates (December 1 to open, January 7 to close), matching the December 1 → January 6 window.
+- Restored the festive tests that were still asserting the old November 25 start.
+
+**Under the hood**
+
+- Update checks still run at most once a day; downloads stay EdDSA-signed and verified before they replace the app.
+- 212 tests pass; release build verified.
+
+]]></description>
+            <enclosure url="https://github.com/Perigrino/Kopie/releases/download/v2.7.6/Kopie-2.7.6.dmg" length="4126756" type="application/octet-stream" sparkle:edSignature="h7BDAUs0WomPB4fd5e7KT/aBVj+gnrXuoi9sjAxu7B5UMBSsSAgzUEc+4In54nQAXkO9KVIOq9ZcxUVvoPjrAg=="/>
         </item>
     </channel>
 </rss>
