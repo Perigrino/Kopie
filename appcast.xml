@@ -3,14 +3,14 @@
     <channel>
         <title>Kopie</title>
         <item>
-            <title>2.7.3</title>
-            <pubDate>Mon, 30 Nov 2026 23:33:29 +0000</pubDate>
-            <sparkle:version>134</sparkle:version>
-            <sparkle:shortVersionString>2.7.3</sparkle:shortVersionString>
+            <title>2.7.4</title>
+            <pubDate>Tue, 01 Dec 2026 10:25:26 +0000</pubDate>
+            <sparkle:version>136</sparkle:version>
+            <sparkle:shortVersionString>2.7.4</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <sparkle:releaseNotesLink>https://github.com/Perigrino/Kopie/releases/download/v2.7.3/Kopie-2.7.3.md</sparkle:releaseNotesLink>
-            <enclosure url="https://github.com/Perigrino/Kopie/releases/download/v2.7.3/Kopie-2.7.3.dmg" length="4114286" type="application/octet-stream" sparkle:edSignature="mMoQ9JLM1a787J5E3owsLCPc1ge+jj7JrAn5AwKEpohjqp/NFXhMZalA1veUxoheW31oDG5qNnVUNu0KMCceAw=="/>
+            <sparkle:releaseNotesLink>https://github.com/Perigrino/Kopie/releases/download/v2.7.4/Kopie-2.7.4.md</sparkle:releaseNotesLink>
+            <enclosure url="https://github.com/Perigrino/Kopie/releases/download/v2.7.4/Kopie-2.7.4.dmg" length="4111230" type="application/octet-stream" sparkle:edSignature="/oAsHJ+1efnUzQw576MQq4qQj2+4sfPgDGA3IPOle3NVTDnkkqEeSDZzIB1iFbROjleMIDVC2JNUbpOWtJJGDQ=="/>
         </item>
     </channel>
 </rss>
