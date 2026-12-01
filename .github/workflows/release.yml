@@ -92,6 +92,7 @@ jobs:
             --ed-key-file "$RUNNER_TEMP/sparkle.key" \
             --download-url-prefix "$RELEASE_URL" \
             --release-notes-url-prefix "$RELEASE_URL" \
+            --embed-release-notes \
             --maximum-deltas 0 \
             "$APPCAST_DIR"
 

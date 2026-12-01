@@ -1,28 +1,43 @@
-## Release Notes 2.7.5
+# Kopie Release Notes
 
-- **Rich-text reader** (detail panel + menu-bar preview) now displays all rich text consistently:
-  - 13pt body, 5pt line spacing, 8pt paragraph spacing
-  - Headings: 18pt semibold H1, 16pt semibold H2, 14pt semibold H3
-  - Code blocks: 12pt monospaced with Kopie syntax palette (purple keywords, teal types, yellow functions, orange strings, green numbers, green-grey comments, blue JSON keys)
-  - Code-dominant rich items: route to FormattedCodeView with syntax highlighting
-  - Non-code rich items: render in RichTextCard with RichTextReader
-  - Menu-bar preview: compact RichTextReader with RichTextMetrics height estimation
-  - All UI elements use system fonts and system color scheme
-  - No new dependencies; uses existing AppKit/SwiftUI
+## 2.7.6
 
-- **Festive mode** now fully automatic/date-driven:
-  - No user toggle controls (Seasonal section + Festive touches picker removed)
-  - Automatic activation from Dec 1 to Jan 6 (local midnight)
-  - No manual override; app activates/deactivates based on wall clock
-  - All festive code remains but is now fully automatic
+**Get notified the moment an update is ready.**
 
-- **Settings** page widened to 800×580 with no Seasonal/Festive controls visible
+Kopie is a menu-bar app, so Sparkle's update window could open behind your other apps and scheduled checks were easy to miss. Now a Notification Center banner tells you a new version exists — click it and the update window opens with these exact notes.
 
-- **Version bumped** to 2.7.5 (tagged v2.7.5)
-  - Git commit: 38a3b60
-  - GitHub tag: v2.7.5
-  - OTA update ready via Sparkle appcast
+- New banner: "Kopie 2.7.6 is available", with a short summary of what changed.
+- A "View Update" action on the banner takes you straight to the download.
+- One banner per release: a newer version replaces the old one instead of stacking.
+- Tapping the banner — or choosing "Remind Me Later" / "Skip This Version" — clears it automatically.
+- Checks you start yourself ("Check for Updates…", the status menu) still use Sparkle's own window, with no duplicate banner.
+- New setting: **Settings → General → Software Update → Notify me when an update is available** (on by default).
+- If notifications are off or blocked in System Settings, the standard update window still appears, so releases are never silent.
 
-- **212 tests pass**, release build succeeds
-- **212 tests pass**, release build succeeds, visual snapshots confirmed in light/dark for detail panel and menu-bar bubble
-- **Rich-text reader** (detail panel + menu-bar preview) with consistent 13pt body, 5pt line spacing, 8pt paragraph spacing; headings 18/16/14pt semibold; code blocks 12pt monospaced with Kopie syntax palette; code-dominant rich items route to FormattedCodeView with syntax highlighting; non-code items render in RichTextCard with RichTextReader; menu-bar preview: compact RichTextReader with RichTextMetrics height estimation; all UI uses system fonts and color scheme; no new dependencies; 212 tests pass, release build succeeds
+**Fixes**
+
+- The festive schedule now re-arms its boundaries on the correct dates (December 1 to open, January 7 to close), matching the December 1 → January 6 window.
+- Restored the festive tests that were still asserting the old November 25 start.
+
+**Under the hood**
+
+- Update checks still run at most once a day; downloads stay EdDSA-signed and verified before they replace the app.
+- 212 tests pass; release build verified.
+
+## 2.7.5
+
+**A calmer spring for rich text and the season.**
+
+- Rich-text items now render the same way in the detail panel and in the menu-bar preview bubble:
+  - one readable scale: 13pt body, 5pt line spacing, 8pt paragraph spacing
+  - headings at 18pt / 16pt / 14pt semibold
+  - code blocks at 12pt monospaced with Kopie's own syntax palette
+- Code-heavy rich items open in the code viewer with full highlighting instead of a wall of text.
+- Inline code, links, quotes, lists, italic and strikethrough keep their meaning in the reader.
+- The reader uses system fonts and follows light/dark appearance; copied content and pasting are unchanged.
+- Festive touches are now fully automatic: the snowfall and warm glow appear from December 1 through January 6 and then disappear, with no toggle to manage.
+- The Settings window is roomier (800×580) after the festive controls were removed.
+
+**Under the hood**
+
+- 212 tests pass; release build verified in light and dark.
